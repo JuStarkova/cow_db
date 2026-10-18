@@ -1,0 +1,201 @@
+\section{Транзакции}
+
+\textbf{Формулировка задания.}
+
+Реализовать сценарий выполнения параллельных транзакций
+двумя пользователями с целью проверить отсутствие аномалии <<фантомы>> на уровне изоляции <<REPEATABLE READ>>.
+
+\subsection{Сценарий и результаты выполнения транзакций}
+
+Сценарий выполнения транзакций и результаты действий пользователей
+представлены в таблице \ref{tab:транзакции}. 
+
+% \begin{table}[H]
+%     \centering
+%     \caption{Сценарий выполнения транзакций и результаты}
+%     \label{tab:транзакции}
+%     \small
+%     \begin{tabular}{|c|p{0.43\textwidth}|p{0.43\textwidth}|}
+%         \hline
+%         \textnumero                                    & \textbf{Действия транзакции user1} & \textbf{Действия транзакции user2} \\
+%         \hline
+%         1                                              &
+%         \texttt{BEGIN;} \newline
+%         \texttt{SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;} \newline
+%         \texttt{SELECT COUNT(*) FROM Cow;} \newline
+%         user1 начинает транзакцию и получает количество записей: 6580
+%         (см. рис. \ref{fig:begin_user1}).              &
+%         ---                                                                                                                      \\
+%         \hline
+%         2                                              &
+%         ---                                            &
+%         \texttt{BEGIN;} \newline
+%         \texttt{SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;} \newline
+%         \texttt{INSERT INTO Cow (Weight, Age, id\_Breed) VALUES (500, 2, 3);} \newline
+%         user2 начинает транзакцию, добавляет новую запись в таблицу
+%         (см. рис. \ref{fig:begin_user2}).                                                                                        \\
+%         \hline
+%         3                                              &
+%         \texttt{SELECT COUNT(*) FROM Cow;} \newline
+%         user1 смотрит количество: 6580. \newline
+%         Фантомное чтение отсутствует
+%         (см. рис. \ref{fig:select_user1}).             &
+%         \texttt{SELECT COUNT(*) FROM Cow;} \newline
+%         user2 смотрит количество записей: 6581
+%         (см. рис. \ref{fig:select_user2}).                                                                                       \\
+%         \hline
+%         4                                              &
+%         ---                                            &
+%         \texttt{COMMIT;} \newline
+%         user2 фиксирует транзакцию.                                                                                              \\
+%         \hline
+%         5                                              &
+%         \texttt{SELECT COUNT(*) FROM Cow;} \newline
+%         user1 смотрит количество: 6580
+%         (см. рис. \ref{fig:select_user1_after_user2}). &
+%         \texttt{SELECT COUNT(*) FROM Cow;} \newline
+%         user2 смотрит количество записей: 6581
+%         (см. рис. \ref{fig:select_user2_after_user2}).                                                                           \\
+%         \hline
+%         6                                              &
+%         \texttt{COMMIT;} \newline
+%         user1 фиксирует транзакцию.                    &
+%         ---                                                                                                                      \\
+%         \hline
+%         7                                              &
+%         \texttt{SELECT COUNT(*) FROM Cow;} \newline
+%         user1 повторно запрашивает количество записей после фиксации: 6581
+%         (см. рис. \ref{fig:select_user1_final}).       &
+%         ---                                                                                                                      \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{images/begin_user1.png}
+%     \caption{Начало транзакции user1 и выполнение первого запроса получения числа записей}
+%     \label{fig:begin_user1}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\linewidth]{images/begin_user2.png}
+%     \caption{Начало транзакции user2 и добавление новой записи в таблицу \texttt{Cow}}
+%     \label{fig:begin_user2}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.6\linewidth]{images/select1_user1.png}
+%     \caption{Получение числа записей пользователем user1 после вставки во второй транзакции}
+%     \label{fig:select_user1}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.6\linewidth]{images/select1_user2.png}
+%     \caption{Получение числа записей пользователем user2 после вставки записи в собственной транзакции (до фиксации)}
+%     \label{fig:select_user2}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.6\linewidth]{images/select2_user1.png}
+%     \caption{Получение числа записей пользователем user2 после \texttt{COMMIT} собственной транзакции}
+%     \label{fig:select_user2_after_user2}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.7\linewidth]{images/select1_user1.png}
+%     \caption{Получение числа записей пользователем user1 после \texttt{COMMIT} транзакции user2}
+%     \label{fig:select_user1_after_user2}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.6\linewidth]{images/select2_user1.png}
+%     \caption{Получение числа записей пользователем user1 после \texttt{COMMIT} собственной транзакции}
+%     \label{fig:select_user1_final}
+% \end{figure}
+
+
+\clearpage
+\newgeometry{margin=1cm}
+\begin{landscape}
+    \begin{table}[p]
+        \centering
+        \caption{Сценарий выполнения транзакций и результаты}
+        \label{tab:транзакции}
+        \begin{adjustbox}{width=\textwidth, height=0.96\textheight, keepaspectratio}
+            \setlength{\tabcolsep}{3pt}
+            \renewcommand{\arraystretch}{0.85}
+            \begin{tabular}{|c|m{0.47\textwidth}|m{0.47\textwidth}|}
+                \hline
+                \textnumero & \textbf{Действия транзакции user1}                                                 & \textbf{Действия транзакции user2} \\
+                \hline
+
+                1           & \begin{minipage}{\linewidth}
+                                  \centering
+                                  \footnotesize user1 начинает транзакцию и получает количество записей: 6580\\
+                                  \includegraphics[width=0.95\linewidth]{images/begin_user1.png}
+                              \end{minipage}      &
+                ---                                                                                                                                   \\
+                \hline
+                2           & ---                                                                                &
+                \begin{minipage}{\linewidth}
+                    \centering
+                    \footnotesize user2 начинает транзакцию, добавляет новую запись в таблицу\\
+                    \includegraphics[width=0.95\linewidth]{images/begin_user2.png}
+                \end{minipage}                                                              \\
+                \hline
+                3           & \begin{minipage}{\linewidth}
+                                  \centering
+                                  \footnotesize user1 смотрит количество: 6580. Фантомное чтение отсутствует\\
+                                  \includegraphics[width=0.95\linewidth]{images/select1_user1.png}
+                              \end{minipage}       &
+                \begin{minipage}{\linewidth}
+                    \centering
+                    \footnotesize user2 смотрит количество записей: 6581\\
+                    \includegraphics[width=0.95\linewidth]{images/select1_user2.png}
+                \end{minipage}                                                                       \\
+                \hline
+                4           & ---                                                                                &
+                \begin{minipage}{\linewidth}
+                    \centering
+                    \footnotesize user2 фиксирует транзакцию\\
+                \end{minipage}                                                                                               \\
+                \hline
+                5           & \begin{minipage}{\linewidth}
+                                  \centering
+                                  \footnotesize user1 смотрит количество: 6580\\
+                                  \includegraphics[width=0.95\linewidth]{images/select2_user1.png}
+                              \end{minipage}                   &
+                \begin{minipage}{\linewidth}
+                    \centering
+                    \footnotesize user2 смотрит количество записей: 6581\\
+                    \includegraphics[width=0.95\linewidth]{images/select1_user1.png}
+                \end{minipage}                                                                       \\
+                \hline
+                6           & \begin{minipage}{\linewidth}
+                                  \centering
+                                  \footnotesize user1 фиксирует транзакцию\\
+                              \end{minipage}                                         &
+                ---                                                                                                                                   \\
+                \hline
+                7           & \begin{minipage}{\linewidth}
+                                  \centering
+                                  \footnotesize user1 повторно запрашивает количество записей после фиксации: 6581\\
+                                  \includegraphics[width=0.95\linewidth]{images/select2_user1.png}
+                              \end{minipage} &
+                ---                                                                                                                                   \\
+                \hline
+            \end{tabular}
+        \end{adjustbox}
+    \end{table}
+\end{landscape}
+\restoregeometry
+\clearpage
+
+
