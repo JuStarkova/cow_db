@@ -6,7 +6,8 @@
 один из пользователей должен иметь право только на просмотр таблицы
 \texttt{Cow\_lactation\_diet\_count}, а второй пользователь ---
 на просмотр и изменение
-таблиц \texttt{Cow}, \texttt{Lactation}, \texttt{Nutrition}.
+таблиц \texttt{Cow}, \texttt{Lactation}, \texttt{Nutrition} и просмотр
+таблицы \texttt{Cow\_lactation\_diet\_count}.
 
 \subsection{Создание пользователей}
 
@@ -40,11 +41,13 @@ GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO resultsEditor;
 с помощью которых новым пользователям были выданы права на чтение или изменение
 таблиц. Пользователю resultsReader выдано право только на чтение таблицы
 \texttt{Cow\_lactation\_diet\_count}, а пользователю \texttt{resultsEditor} ---
-на чтение и изменение таблиц \texttt{Cow}, \texttt{Lactation}, \texttt{Nutrition}.
+на чтение и изменение таблиц \texttt{Cow}, \texttt{Lactation}, \texttt{Nutrition},
+а также на чтение \texttt{Cow\_lactation\_diet\_count}.
 
 \begin{lstlisting}[caption={Права на таблицы}, label={lst:права_на_таблицы}]
 GRANT SELECT ON Cow_lactation_diet_count TO resultsReader;
 GRANT SELECT, INSERT, DELETE, UPDATE ON Cow, Lactation, Nutrition TO resultsEditor;
+GRANT SELECT ON Cow_lactation_diet_count TO resultsEditor;
 \end{lstlisting}
 
 В листинге \ref{lst:изм_триг_функ} представлено изменение
@@ -52,8 +55,8 @@ GRANT SELECT, INSERT, DELETE, UPDATE ON Cow, Lactation, Nutrition TO resultsEdit
 выполнение функции с правами её создателя, а не вызывающего.
 Это необходимо для того, чтобы при изменении таблиц пользователем
 \texttt{resultsEditor} вызывались триггерные функции,
-несмотря на то что текущий пользователь не имеет доступа к таблице\\
-\texttt{Cow\_lactation\_diet\_count}, обновляемой триггерами.
+несмотря на то что у текущего пользователя есть право только на чтение
+таблицы \texttt{Cow\_lactation\_diet\_count}, обновляемой триггерами.
 
 \begin{lstlisting}[caption={Изменение триггерных функций}, label={lst:изм_триг_функ}]
 ALTER FUNCTION Cow_insert_trigger_function() SECURITY DEFINER;
@@ -82,125 +85,116 @@ ALTER FUNCTION Lactation_update_trigger_function() SECURITY DEFINER;
             \renewcommand{\arraystretch}{0.85}
             \begin{tabular}{|c|m{0.47\textwidth}|m{0.47\textwidth}|}
                 \hline
-                \textnumero & {resultsReader}                                                      & {resultsEditor}     \\
+                \textnumero & {resultsReader}                                                               & {resultsEditor}     \\
                 \hline
-                \multicolumn{3}{|c|}{\footnotesize\texttt{SELECT * FROM Cow\_lactation\_diet\_count LIMIT 5;}}           \\
+                \multicolumn{3}{|c|}{\footnotesize\texttt{SELECT COUNT(*) FROM Cow\_lactation\_diet\_count;}}                     \\
                 \hline
                 1           & \begin{minipage}{\linewidth}
                                   \centering
                                   \footnotesize Результат запроса\\
-                                  \includegraphics[width=0.95\linewidth]{images/celect_view_ok.png}
-                              \end{minipage}    &
+                                  \includegraphics[width=0.95\linewidth]{images/select_Cow_lact_diet.png}
+                              \end{minipage}       &
                 \begin{minipage}{\linewidth}
                     \centering
-                    \footnotesize Ошибка доступа\\
-                    \includegraphics[width=0.95\linewidth]{images/select_view_err.png}
-                \end{minipage}                                        \\
+                    \footnotesize Результат запроса\\
+                    \includegraphics[width=0.95\linewidth]{images/select_Cow_lact_diet.png}
+                \end{minipage}                                            \\
                 \hline
-                \multicolumn{3}{|c|}{\footnotesize\texttt{SELECT * FROM Cow LIMIT 5;}}                                   \\
+                \multicolumn{3}{|c|}{\footnotesize\texttt{SELECT * FROM Nutrition LIMIT 2;}}                                      \\
                 \hline
                 2           & \begin{minipage}{\linewidth}
                                   \centering
                                   \footnotesize Ошибка доступа\\
-                                  \includegraphics[width=0.95\linewidth]{images/select_cow_err.png}
-                              \end{minipage}    &
+                                  \includegraphics[width=0.95\linewidth]{images/select_Nutr_err.png}
+                              \end{minipage}            &
                 \begin{minipage}{\linewidth}
                     \centering
                     \footnotesize Результат запроса\\
-                    \includegraphics[width=0.7\linewidth]{images/select_cow_ok.png}
-                \end{minipage}                                           \\
+                    \includegraphics[width=0.8\linewidth]{images/select_Nutr_ok.png}
+                \end{minipage}                                                   \\
                 \hline
-                \multicolumn{3}{|c|}{\footnotesize\texttt{INSERT INTO Cow (Weight, Age, id\_Breed) VALUES (160, 2, 3);}} \\
+                \multicolumn{3}{|c|}{\footnotesize\texttt{INSERT INTO Cow (Weight, Age, id\_Breed) VALUES (160, 2, 3);}}          \\
                 \hline
                 3           & \begin{minipage}{\linewidth}
                                   \centering
                                   \footnotesize Ошибка доступа\\
-                                  \includegraphics[width=0.95\linewidth]{images/insert_cow_err.png}
-                              \end{minipage}    &
+                                  \includegraphics[width=0.95\linewidth]{images/insert_Cow_err.png}
+                              \end{minipage}             &
                 \begin{minipage}{\linewidth}
                     \centering
                     \footnotesize Выполненный запрос\\
-                    \includegraphics[width=0.95\linewidth]{images/insert_cow_ok.png}
-                \end{minipage}                                          \\
+                    \includegraphics[width=0.95\linewidth]{images/insert_Cow_ok.png}
+                \end{minipage}                                                   \\
                 \hline
-                \multicolumn{3}{|c|}{\footnotesize Проверка после вставки новой строки в таблицу \texttt{Cow}}           \\
+                \multicolumn{3}{|c|}{\footnotesize Проверка после добавления записи в таблицу \texttt{Cow}:
+                \texttt{SELECT COUNT(*) FROM Cow\_lactation\_diet\_count;}}                                                       \\
                 \hline
                 4           & \begin{minipage}{\linewidth}
                                   \centering
-                                  \footnotesize *\\
-                                  \includegraphics[width=0.95\linewidth]{images/count_insert_view.png}
+                                  \footnotesize Результат запроса\\
+                                  \includegraphics[width=0.95\linewidth]{images/Cow_lact_diet_after_insert.png}
                               \end{minipage} &
                 \begin{minipage}{\linewidth}
                     \centering
-                    \footnotesize *\\
-                    \includegraphics[width=0.7\linewidth]{images/count_insert_cow.png}
-                \end{minipage}                                        \\
+                    \footnotesize Результат запроса\\
+                    \includegraphics[width=0.95\linewidth]{images/Cow_lact_diet_after_insert.png}
+                \end{minipage}                                      \\
                 \hline
-                \multicolumn{3}{|c|}{\footnotesize\texttt{UPDATE Cow SET Age = 2 WHERE id\_Cow = 2093;}}                 \\
+                \multicolumn{3}{|c|}{\footnotesize\texttt{UPDATE Nutrition SET id\_Feeding\_plan = 300 WHERE id\_Nutrition = 1;}} \\
                 \hline
                 5           & \begin{minipage}{\linewidth}
                                   \centering
                                   \footnotesize Ошибка доступа\\
-                                  \includegraphics[width=0.95\linewidth]{images/update_cow_err.png}
-                              \end{minipage}    &
+                                  \includegraphics[width=0.95\linewidth]{images/update_err.png}
+                              \end{minipage}                 &
                 \begin{minipage}{\linewidth}
                     \centering
                     \footnotesize Выполненный запрос\\
-                    \includegraphics[width=0.95\linewidth]{images/update_cow_ok.png}
-                \end{minipage}                                          \\
+                    \includegraphics[width=0.95\linewidth]{images/update_ok.png}
+                \end{minipage}                                                       \\
                 \hline
-                \multicolumn{3}{|c|}{\footnotesize Проверка после изменения строки в таблице \texttt{Cow}}               \\
+                \multicolumn{3}{|c|}{\footnotesize Проверка после изменения записи в таблице \texttt{Nutrition}:
+                \texttt{SELECT * FROM Cow\_lactation\_diet\_count WHERE id\_Cow = 1;}}                                            \\
                 \hline
-                6           & \begin{minipage}{\linewidth}
-                                  \centering
-                                  \footnotesize *\\
-                                  \includegraphics[width=0.95\linewidth]{images/select_lact_err.png}
-                              \end{minipage}   &
-                \begin{minipage}{\linewidth}
-                    \centering
-                    \footnotesize *\\
-                    \includegraphics[width=0.95\linewidth]{images/select_lact_ok.png}
-                \end{minipage}                                         \\
+                6           & \multicolumn{2}{c|}{
+                    \begin{minipage}{0.47\textwidth}
+                        \centering
+                        \footnotesize До изменения\\
+                        \includegraphics[width=0.95\linewidth]{images/before_update.png}
+                    \end{minipage}\hfill
+                \begin{minipage}{0.47\textwidth}
+                        \centering
+                        \footnotesize После изменения\\
+                        \includegraphics[width=0.95\linewidth]{images/after_update.png}
+                    \end{minipage}}                                                    \\
                 \hline
-                \multicolumn{3}{|c|}{\footnotesize\texttt{DELETE FROM Cow WHERE id\_Cow = 6581;}}                        \\
+                \multicolumn{3}{|c|}{\footnotesize\texttt{DELETE FROM Cow WHERE Weight=160 AND Age=2 AND id\_Breed=3;}}           \\
                 \hline
                 7           & \begin{minipage}{\linewidth}
                                   \centering
                                   \footnotesize Ошибка доступа\\
-                                  \includegraphics[width=0.95\linewidth]{images/delete_cow_err.png}
-                              \end{minipage}    &
+                                  \includegraphics[width=0.95\linewidth]{images/delete_Cow_err.png}
+                              \end{minipage}             &
                 \begin{minipage}{\linewidth}
                     \centering
                     \footnotesize Выполненный запрос\\
-                    \includegraphics[width=0.95\linewidth]{images/delete_cow_ok.png}
-                \end{minipage}                                          \\
+                    \includegraphics[width=0.95\linewidth]{images/delete_Cow_ok.png}
+                \end{minipage}                                                   \\
                 \hline
-                \multicolumn{3}{|c|}{\footnotesize Проверка после удаления строки из таблицы \texttt{Cow}}               \\
+                \multicolumn{3}{|c|}{\footnotesize Проверка после удаления записи из таблицы \texttt{Cow}:
+                \texttt{SELECT COUNT(*) FROM Cow\_lactation\_diet\_count;}}                                                       \\
                 \hline
                 8           & \begin{minipage}{\linewidth}
                                   \centering
-                                  \footnotesize *\\
-                                  \includegraphics[width=0.95\linewidth]{images/count_delete_view.png}
-                              \end{minipage} &
+                                  \footnotesize Результат запроса\\
+                                  \includegraphics[width=0.95\linewidth]{images/after_delete.png}
+                              \end{minipage}               &
                 \begin{minipage}{\linewidth}
                     \centering
-                    \footnotesize *\\
-                    \includegraphics[width=0.7\linewidth]{images/count_delete_cow.png}
-                \end{minipage}                                        \\
+                    \footnotesize Результат запроса\\
+                    \includegraphics[width=0.95\linewidth]{images/after_delete.png}
+                \end{minipage}                                                    \\
                 \hline
-                % \multicolumn{3}{|c|}{\footnotesize\texttt{SELECT * FROM Breed LIMIT 5;}} \\
-                % \hline
-                % 9 & \begin{minipage}{\linewidth}
-                %         \centering
-                %         \footnotesize Ошибка доступа\\
-                %         \includegraphics[width=0.95\linewidth]{images/breed_err.png}
-                %     \end{minipage} &
-                %     \begin{minipage}{\linewidth}
-                %         \centering
-                %         \footnotesize Ошибка доступа\\
-                %         \includegraphics[width=0.95\linewidth]{images/breed_err.png}
-                %     \end{minipage} \\
-                % \hline
             \end{tabular}
         \end{adjustbox}
     \end{table}
@@ -208,8 +202,5 @@ ALTER FUNCTION Lactation_update_trigger_function() SECURITY DEFINER;
 \restoregeometry
 \clearpage
 
-ПРАВКИ
-выдать права на вьюшку второму пользователю, тогда в таблице сравнивать каунт
-из одной таблицы после удаления и добавления,
-а после изменения два селекта до и после,
-таблицу сделать плавающей чтобы не было много свободного места 
+
+% в таблице правка: нужно и до и после update в каждом столбце (для каждого пользователя)
