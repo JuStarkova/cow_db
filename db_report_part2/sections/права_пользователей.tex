@@ -110,21 +110,21 @@ ALTER FUNCTION Lactation_update_trigger_function() SECURITY DEFINER;
                 \begin{minipage}{\linewidth}
                     \centering
                     \footnotesize Результат запроса\\
-                    \includegraphics[width=0.8\linewidth]{images/select_Nutr_ok.png}
-                \end{minipage}                                                   \\
+                    \includegraphics[width=0.65\linewidth]{images/select_Nutr_ok.png}
+                \end{minipage}                                                  \\
                 \hline
                 \multicolumn{3}{|c|}{\footnotesize\texttt{INSERT INTO Cow (Weight, Age, id\_Breed) VALUES (160, 2, 3);}}          \\
                 \hline
                 3           & \begin{minipage}{\linewidth}
                                   \centering
                                   \footnotesize Ошибка доступа\\
-                                  \includegraphics[width=0.95\linewidth]{images/insert_Cow_err.png}
-                              \end{minipage}             &
+                                  \includegraphics[width=0.8\linewidth]{images/insert_Cow_err.png}
+                              \end{minipage}              &
                 \begin{minipage}{\linewidth}
                     \centering
                     \footnotesize Выполненный запрос\\
-                    \includegraphics[width=0.95\linewidth]{images/insert_Cow_ok.png}
-                \end{minipage}                                                   \\
+                    \includegraphics[width=0.8\linewidth]{images/insert_Cow_ok.png}
+                \end{minipage}                                                    \\
                 \hline
                 \multicolumn{3}{|c|}{\footnotesize Проверка после добавления записи в таблицу \texttt{Cow}:
                 \texttt{SELECT COUNT(*) FROM Cow\_lactation\_diet\_count;}}                                                       \\
@@ -156,25 +156,35 @@ ALTER FUNCTION Lactation_update_trigger_function() SECURITY DEFINER;
                 \multicolumn{3}{|c|}{\footnotesize Проверка после изменения записи в таблице \texttt{Nutrition}:
                 \texttt{SELECT * FROM Cow\_lactation\_diet\_count WHERE id\_Cow = 1;}}                                            \\
                 \hline
-                6           & \multicolumn{2}{c|}{
-                    \begin{minipage}{0.47\textwidth}
-                        \centering
-                        \footnotesize До изменения\\
-                        \includegraphics[width=0.95\linewidth]{images/before_update.png}
-                    \end{minipage}\hfill
-                \begin{minipage}{0.47\textwidth}
-                        \centering
-                        \footnotesize После изменения\\
-                        \includegraphics[width=0.95\linewidth]{images/after_update.png}
-                    \end{minipage}}                                                    \\
+                6           &
+                \begin{minipage}{0.45\textwidth}
+                    \centering
+                    \vspace{2pt}
+                    \footnotesize До изменения\\
+                    \includegraphics[width=\linewidth]{images/before_update.png}\\[2pt]
+                    \footnotesize После изменения\\
+                    \includegraphics[width=\linewidth]{images/after_update.png}
+                    \vspace{2pt}
+                \end{minipage}
+                            &
+                \begin{minipage}{0.45\textwidth}
+                    \centering
+                    \vspace{2pt}
+                    \footnotesize До изменения\\
+                    \includegraphics[width=\linewidth]{images/before_update.png}\\[2pt]
+                    \footnotesize После изменения\\
+                    \includegraphics[width=\linewidth]{images/after_update.png}
+                    \vspace{2pt}
+                \end{minipage}
+                \\[1pt]
                 \hline
                 \multicolumn{3}{|c|}{\footnotesize\texttt{DELETE FROM Cow WHERE Weight=160 AND Age=2 AND id\_Breed=3;}}           \\
                 \hline
                 7           & \begin{minipage}{\linewidth}
                                   \centering
                                   \footnotesize Ошибка доступа\\
-                                  \includegraphics[width=0.95\linewidth]{images/delete_Cow_err.png}
-                              \end{minipage}             &
+                                  \includegraphics[width=0.8\linewidth]{images/delete_Cow_err.png}
+                              \end{minipage}              &
                 \begin{minipage}{\linewidth}
                     \centering
                     \footnotesize Выполненный запрос\\
