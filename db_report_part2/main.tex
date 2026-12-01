@@ -2,7 +2,8 @@
 
 \begin{document}
 
-\input{титульный_лист.tex}
+\includepdf{pdf/scan_titul.pdf}
+
 \newpage
 \input{аннотация.tex}
 \newpage
@@ -14,7 +15,7 @@
 \input{введение}
 \newpage
 
-\input{цель}
+\input{цель.tex}
 \newpage
 
 \input{sections/представления}
@@ -33,11 +34,21 @@
 \newpage
 
 \input{sections/транзакции.tex}
+
+\input{sections/функции_процедуры.tex}
 \newpage
-\input{sections/заключение_транзакции.tex}
+\input{sections/заключение_функ_проц.tex}
+\newpage
+
+\input{заключение.tex}
 \newpage
 
 \input{литература}
+
+\newpage
+\input{приложения/приложениеА.tex}
+\newpage
+\input{приложения/приложениеB.tex}
 
 \end{document}
 % !TEX root = main.tex

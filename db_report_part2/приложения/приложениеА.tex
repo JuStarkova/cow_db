@@ -1,0 +1,16 @@
+\section*{Приложение А. Код функции}
+\addcontentsline{toc}{section}{Приложение А. Код функции}
+
+\begin{lstlisting}[caption={Функция формирования строки с фамилией и инициалами}, label={lst:func_name}]
+CREATE OR REPLACE FUNCTION return_surname_initials(Surname VARCHAR(80), First_name VARCHAR(70), Patronymic VARCHAR(80))
+RETURNS VARCHAR(85) AS $$
+BEGIN
+    IF Patronymic IS NULL THEN
+        RETURN CONCAT(Surname, ' ', UPPER(SUBSTRING(First_name, 1, 1)), '.');
+    ELSE
+        RETURN CONCAT(Surname, ' ',
+            UPPER(SUBSTRING(First_name, 1, 1)), '.', UPPER(SUBSTRING(Patronymic, 1, 1)), '.');
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+\end{lstlisting}

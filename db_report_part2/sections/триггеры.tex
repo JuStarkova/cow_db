@@ -1,23 +1,23 @@
 \section{Триггеры}
 \textbf{Формулировка задания.}
 
-Создать таблицу, в которой с помощью триггеров для каждой коровы
-поддерживаются актуальные значения количества лактаций и назначенных рационов питания.
+Создать таблицу \texttt{Cow\_lactation\_diet\_count}, в которой триггеры
+поддерживают актуальные сведения о количестве лактаций и различных рационов каждой коровы.
 
 \subsection{Создание таблицы}
 \textbf{Текстовое объяснение последовательности выполнения команды создания таблицы.}
 
-При выполнении команды создается физическая таблица \\\texttt{Cow\_lactation\_diet\_count}.
-В структуре таблицы определяются три поля целочисленного типа (\texttt{INT}):
+Таблица \texttt{Cow\_lactation\_diet\_count} содержит три целочисленных
+столбца (\texttt{INT}):
 первичный ключ \texttt{id\_Cow} для идентификации коровы,
 а также столбцы \texttt{Lactation\_count} и \texttt{Diet\_count},
 предназначенные для хранения актуальных значений количества лактаций и рационов
 каждой коровы.
 
-SQL-код создания таблицы \texttt{Cow\_lactation\_diet\_count} приведен в листинге
+SQL-код создания таблицы \texttt{Cow\_lactation\_diet\_count} приведён в листинге
 \ref{lst:Cow_lactation_diet_count}.
 
-\begin{lstlisting}[caption={Создание таблицы Cow\_lactation\_diet\_count}, label={lst:Cow_lactation_diet_count}]
+\begin{lstlisting}[caption={Создание таблицы \texttt{Cow\_lactation\_diet\_count}}, label={lst:Cow_lactation_diet_count}]
 CREATE TABLE IF NOT EXISTS Cow_lactation_diet_count (
     id_Cow INT PRIMARY KEY,
     Lactation_count INT,
@@ -28,18 +28,17 @@ CREATE TABLE IF NOT EXISTS Cow_lactation_diet_count (
 \textbf{Текстовое объяснение последовательности выполнения команды заполнения таблицы.}
 
 Для заполнения таблицы \texttt{Cow\_lactation\_diet\_count}
-используется команда \texttt{INSERT INTO} в сочетании с подзапросом, считывающим выборку 
-\texttt{SELECT}.
-В подзапросе к таблице \texttt{Cow} последовательно присоединяются таблицы
-\texttt{Lactation, Nutrition, Feeding\_plan} и \texttt{Diet} с помощью
-левого внешнего соединения (\texttt{LEFT JOIN}).
+используется команда \texttt{INSERT INTO} с запросом \texttt{SELECT}.
+Запрос присоединяет к таблице \texttt{Cow} данные из таблиц \texttt{Lactation},
+\texttt{Nutrition}, \texttt{Feeding\_plan} и \texttt{Diet} с помощью левого
+внешнего соединения (\texttt{LEFT JOIN}).
 Данные группируются по ключевому полю \texttt{Cow.id\_Cow},
 после чего агрегатная функция \texttt{COUNT} с ключевым словом \texttt{DISTINCT} рассчитывает количество уникальных лактаций и рационов для каждой коровы. Полученные значения вставляются в соответствующие столбцы созданной таблицы.
 
-В листинге \ref{lst:Cow_lactation_diet_count_заполнение}
-приведен SQL-код заполнения таблицы \\\texttt{Cow\_lactation\_diet\_count} данными.
+SQL-код заполнения таблицы \texttt{Cow\_lactation\_diet\_count} приведён
+в листинге~\ref{lst:Cow_lactation_diet_count_заполнение}.
 
-\begin{lstlisting}[caption={Заполнение таблицы Cow\_lactation\_diet\_count}, label={lst:Cow_lactation_diet_count_заполнение}]
+\begin{lstlisting}[caption={Заполнение таблицы \texttt{Cow\_lactation\_diet\_count}}, label={lst:Cow_lactation_diet_count_заполнение}]
 INSERT INTO Cow_lactation_diet_count (id_Cow, Lactation_count, Diet_count)
 SELECT Cow.id_Cow, 
     COUNT(DISTINCT Lactation.id_Lactation), 
@@ -60,7 +59,7 @@ GROUP BY Cow.id_Cow;
 \begin{landscape}
     \begin{figure}[p]
         \centering
-        \includegraphics[width=\textwidth, height=\textheight, keepaspectratio]{images/схема_бд_англ_триггеры.png}
+        \includegraphics[width=\textwidth, height=\textheight, keepaspectratio]{images/схема_бд_англ_триггеры.drawio.png}
         \caption{Схема базы данных на английском языке с триггерами}
         \label{fig:схема_бд_англ}
     \end{figure}
@@ -69,7 +68,7 @@ GROUP BY Cow.id_Cow;
 \clearpage
 
 
-\subsection{Создание триггеров}
+\subsection{Создание триггеров и демонстрация работы}
 
 В листинге \ref{lst:Cow_insert_trigger}
 приведена SQL-команда создания триггера, срабатывающего после добавления новой записи в таблицу \texttt{Cow}.
@@ -83,7 +82,7 @@ CREATE TRIGGER Cow_insert_trigger
 В листинге \ref{lst:Cow_insert_trigger_function} представлена SQL-команда создания функции \\
 \texttt{Cow\_insert\_trigger\_function}. Функция вызывается триггером \\\texttt{Cow\_insert\_trigger}
 и добавляет в таблицу \texttt{Cow\_lactation\_diet\_count} новую запись для зарегистрированной коровы,
-инициализируя начальные значения количества лактаций и рационов нулями.
+устанавливая оба счётчика в ноль.
 \begin{lstlisting}[caption={Создание функции Cow\_insert\_trigger\_function}, label={lst:Cow_insert_trigger_function}]
 CREATE OR REPLACE FUNCTION Cow_insert_trigger_function()
 RETURNS TRIGGER AS $$
@@ -170,8 +169,8 @@ CREATE TRIGGER Nutrition_delete_trigger
 Функция вызывается триггером \texttt{Nutrition\_delete\_trigger} и выполняет перерасчет количества
 уникальных рационов для коровы \texttt{OLD.id\_Cow} (обращение к значению поля id\_Cow из строки,
 которая удалена из таблицы \texttt{Nutrition}) после удаления соответствующей записи.
-Результат повторного вычисления обновляет значение столбца \texttt{diet\_count} в таблице
-\texttt{Cow\_lactation\_diet\_count}.
+Таблица \texttt{Cow\_lactation\_diet\_count} хранит результат
+в столбце \texttt{diet\_count}.
 
 \begin{lstlisting}[caption={Создание функции Nutrition\_delete\_trigger\_function}, label={lst:Nutrition_delete_trigger_function}]
 CREATE OR REPLACE FUNCTION Nutrition_delete_trigger_function()
@@ -201,12 +200,14 @@ CREATE TRIGGER Nutrition_update_trigger
     FOR EACH ROW EXECUTE FUNCTION Nutrition_update_trigger_function();
 \end{lstlisting}
 
-В листинге \ref{lst:Nutrition_update_trigger_function} приведена SQL-команда создания функции
-\\\texttt{Nutrition\_update\_trigger\_function}.
-Функция вызывается триггером \texttt{Nutrition\_update\_trigger} после изменения записи
-в таблице \texttt{Nutrition} и выполняет перерасчет количества уникальных рационов для коровы
-\texttt{NEW.id\_Cow}, заменяя устаревшее значение в столбце \texttt{diet\_count}
-таблицы \texttt{Cow\_lactation\_diet\_count} на актуальное.
+В листинге \ref{lst:Nutrition_update_trigger_function} приведён код функции\\
+\texttt{Nutrition\_update\_trigger\_function}.
+
+После обновления записи в таблице \texttt{Nutrition} функция пересчитывает
+количество различных рационов коровы \texttt{NEW.id\_Cow}.
+
+В таблице \texttt{Cow\_lactation\_diet\_count} результат записывается
+в столбец \texttt{diet\_count}.
 
 \begin{lstlisting}[caption={Создание функции Nutrition\_update\_trigger\_function}, label={lst:Nutrition_update_trigger_function}]
 CREATE OR REPLACE FUNCTION Nutrition_update_trigger_function()
@@ -285,7 +286,8 @@ $$ LANGUAGE plpgsql;
 
 В листинге \ref{lst:Lactation_update_trigger} представлена SQL-команда создания триггера,
 срабатывающего после обновления записи в таблице \texttt{Lactation}.
-Данная реализация не рассчитана на случай изменения \texttt{id\_Cow} коровы.
+Данная реализация не учитывает смену коровы в записи о лактации
+(изменение \texttt{id\_Cow}).
 
 \begin{lstlisting}[caption={Создание триггера Lactation\_update\_trigger}, label={lst:Lactation_update_trigger}]
 CREATE TRIGGER Lactation_update_trigger
@@ -312,8 +314,6 @@ END;
 $$ LANGUAGE plpgsql;
 \end{lstlisting}
 
-\subsection{Демонстрация работы триггеров}
-
 В таблице \ref{tab:действия_триггеров} представлено описание изменений 
 таблицы \\\texttt{Cow\_lactation\_diet\_count} 
 посредством триггеров в зависимости от изменения данных в таблицах \texttt{Cow},
@@ -327,19 +327,21 @@ $$ LANGUAGE plpgsql;
 \hline
 \textnumero & {Действие} \\
 \hline
-1 & Добавление коровы в таблицу \texttt{Cow}. В таблице \texttt{Cow\_lactation\_diet\_count} создаётся запись с нулевыми значениями количества лактаций и рационов. \\
+1 & Добавление коровы в таблицу \texttt{Cow}. В таблице \texttt{Cow\_lactation\_diet\_count} создаётся запись с двумя нулевыми счётчиками. \\
 \hline
 2 & Удаление коровы из таблицы \texttt{Cow}. Из таблицы \texttt{Cow\_lactation\_diet\_count} удаляется соответствующая запись. \\
 \hline
-3 & Добавление записи питания в таблицу \texttt{Nutrition}. Пересчитывается количество уникальных рационов для указанной коровы в таблице \texttt{Cow\_lactation\_diet\_count}. \\
+3 & Добавление записи о кормлении в таблицу \texttt{Nutrition}. Пересчитывается количество уникальных рационов для указанной коровы в таблице \texttt{Cow\_lactation\_diet\_count}. \\
 \hline
-4 & Удаление записи питания из таблицы \texttt{Nutrition}. Пересчитывается количество уникальных рационов для указанной коровы в таблице \texttt{Cow\_lactation\_diet\_count}. \\
+4 & Удаление записи о кормлении из таблицы \texttt{Nutrition}. Пересчитывается количество уникальных рационов для указанной коровы в таблице \texttt{Cow\_lactation\_diet\_count}. \\
 \hline
 5 & Изменение плана кормления в таблице \texttt{Nutrition}. Пересчитывается количество уникальных рационов для указанной коровы в таблице \texttt{Cow\_lactation\_diet\_count}. \\
 \hline
 6 & Добавление лактации в таблицу \texttt{Lactation}. Пересчитывается общее количество лактаций для указанной коровы в таблице \texttt{Cow\_lactation\_diet\_count}. \\
 \hline
 7 & Удаление лактации из таблицы \texttt{Lactation}. Пересчитывается общее количество лактаций для указанной коровы в таблице \texttt{Cow\_lactation\_diet\_count}. \\
+\hline
+8 & Изменение записи о лактации в таблице \texttt{Lactation}. Пересчитывается количество лактаций указанной коровы в таблице \texttt{Cow\_lactation\_diet\_count}. \\
 \hline
 \end{tabular}
 \end{table}
@@ -350,43 +352,41 @@ $$ LANGUAGE plpgsql;
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{images/cow_insert_example.png}
+    \includegraphics[width=0.9\linewidth]{images/cow_insert_example.png}
     \caption{Результат добавления новой записи в таблицу Cow}
     \label{cow_insert_example}
 \end{figure}
 
 На рисунке \ref{delete_cow_example} представлены изменения данных в таблице \\
-\texttt{Cow\_lactation\_diet\_count}: отсутствие данных о корове, запись которой
+\texttt{Cow\_lactation\_diet\_count}: отсутствие данных о корове, запись о которой
 была удалена из таблицы \texttt{Cow}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{images/delete_cow_example.png}
+    \includegraphics[width=0.9\linewidth]{images/delete_cow_example.png}
     \caption{Результат удаления записи из таблицы Cow}
     \label{delete_cow_example}
 \end{figure}
 
 На рисунке \ref{delete_lactation_example} продемонстрировано уменьшение
 количества лактаций в таблице
-{Cow\_lactation\_diet\_count} после удаления записи в таблице
+\texttt{Cow\_lactation\_diet\_count} после удаления записи из таблицы
 \texttt{Lactation}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{images/delete_lactation_example.png}
+    \includegraphics[width=0.9\linewidth]{images/delete_lactation_example.png}
     \caption{Результат удаления записи из таблицы Lactation}
     \label{delete_lactation_example}
 \end{figure}
 
-На рисунке \ref{update_nutrition_example} продемонстрировано уменьшение количества
-рационов в таблице
-\texttt{Cow\_lactation\_diet\_count} после изменения плана кормления
-в таблице \texttt{Nutrition}.
+На рисунке \ref{update_nutrition_example} показано, что после изменения плана
+кормления в таблице \texttt{Nutrition} количество различных рационов выросло
+с 11 до 12 в таблице \texttt{Cow\_lactation\_diet\_count}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{images/update_nutrition_example.png}
+    \includegraphics[width=0.7\linewidth]{images/update_nutrition_example.png}
     \caption{Изменение данных при обновлении плана кормления в таблице Nutrition}
     \label{update_nutrition_example}
 \end{figure}
-

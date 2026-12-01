@@ -9,7 +9,6 @@ fake = Faker('ru_RU')
 conn = psycopg2.connect(
     host="localhost",
     user="julia7",
-    password="St080806sql",
     database="cows_db"
 )
 cursor = conn.cursor()
@@ -31,32 +30,78 @@ total_records = {
 
 
 ## ВТОРОЙ УРОВЕНЬ: КОРОВА, КОРМ, РАЦИОН, ЛАКТАЦИЯ
+# def create_cows(count=6574):
+#     # Получаем список всех ID пород из таблицы Breed
+#     cursor.execute("SELECT id_Breed FROM Breed")
+#     breed_ids = [row[0] for row in cursor.fetchall()]
+    
+#     if not breed_ids:
+#         print("Нет пород в таблице Breed! Сначала заполните Breed.")
+#         return
+    
+#     num_breeds = len(breed_ids)  # будет 10
+#     cows_per_breed = count // num_breeds  
+#     remainder = count % num_breeds  
+    
+#     for idx, breed_id in enumerate(breed_ids):
+#         current_count = cows_per_breed + (1 if idx < remainder else 0)
+        
+#         for _ in range(current_count):
+#             weight = random.randint(350, 850)
+#             age = random.randint(1, 15)
+            
+#             cursor.execute(
+#                 "INSERT INTO Cow (Weight, Age, id_Breed) VALUES (%s, %s, %s)",
+#                 (weight, age, breed_id)
+#             )
+#             total_records['Cow'] += 1
+    
+#     conn.commit()
+#     print(f"Добавлено {total_records['Cow']} коров")
+
 def create_cows(count=6574):
-    # Получаем список всех ID пород из таблицы Breed
     cursor.execute("SELECT id_Breed FROM Breed")
     breed_ids = [row[0] for row in cursor.fetchall()]
-    
+
     if not breed_ids:
         print("Нет пород в таблице Breed! Сначала заполните Breed.")
         return
-    
-    num_breeds = len(breed_ids)  # будет 10
-    cows_per_breed = count // num_breeds  
-    remainder = count % num_breeds  
-    
+
+    # Получаем уже используемые номера бирок
+    cursor.execute("SELECT Ear_tag_number FROM Cow")
+    existing_tags = {row[0] for row in cursor.fetchall()}
+
+    cow_counter = 1
+    num_breeds = len(breed_ids)
+    cows_per_breed = count // num_breeds
+    remainder = count % num_breeds
+
     for idx, breed_id in enumerate(breed_ids):
         current_count = cows_per_breed + (1 if idx < remainder else 0)
-        
+
         for _ in range(current_count):
+            # Генерация уникального номера бирки
+            while True:
+                ear_tag_number = f"TAG{cow_counter:010d}"
+                cow_counter += 1
+
+                if ear_tag_number not in existing_tags:
+                    break
+
             weight = random.randint(350, 850)
             age = random.randint(1, 15)
-            
+
             cursor.execute(
-                "INSERT INTO Cow (Weight, Age, id_Breed) VALUES (%s, %s, %s)",
-                (weight, age, breed_id)
+                """
+                INSERT INTO Cow (Ear_tag_number, Weight, Age, id_Breed)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (ear_tag_number, weight, age, breed_id)
             )
+
+            existing_tags.add(ear_tag_number)
             total_records['Cow'] += 1
-    
+
     conn.commit()
     print(f"Добавлено {total_records['Cow']} коров")
 
@@ -201,7 +246,7 @@ def create_lactations():
 
                 cursor.execute(
                     """
-                    INSERT INTO Lactation (Number, Start, "End", id_Cow, id_Lactation_phase)
+                    INSERT INTO Lactation (Number, Start_date, End_date, id_Cow, id_Lactation_phase)
                     VALUES (%s, %s, %s, %s, %s)
                     """,
                     (
@@ -305,4 +350,3 @@ create_diets() # рационы
 create_lactations() # лактации
 create_feeding_plan() # план кормления
 create_nutrition() # питание
-

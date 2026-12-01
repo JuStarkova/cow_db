@@ -1,0 +1,240 @@
+
+
+\section{Функции и процедуры}
+
+\textbf{Формулировка задания.}
+
+\begin{enumerate}
+    \item Реализовать функцию, которая принимает на вход фамилию, имя и отчество (при его наличии)
+          и возвращает строку вида \texttt{Фамилия И.О.}
+    \item Реализовать процедуру, которая добавляет недостающие записи о корове,
+          её лактации и кормлении в таблицы \texttt{Cow}, \texttt{Lactation}
+          и \texttt{Nutrition}. Проверить результат работы процедуры
+          с помощью запросов к таблице \texttt{Cow\_lactation\_diet\_count}.
+\end{enumerate}
+
+\subsection{Реализация и проверка работы функции}
+Функция \texttt{return\_surname\_initials} принимает на вход фамилию, имя и отчество.
+В объявлении функции для этих параметров указаны типы \texttt{VARCHAR(80)},
+\texttt{VARCHAR(70)} и \texttt{VARCHAR(80)} соответственно, а для результата указан тип
+\texttt{VARCHAR(85)}. Функция возвращает строку вида \texttt{Фамилия И.О.},
+а если отчество равно \texttt{NULL}, используется формат \texttt{Фамилия И.}
+Код функции представлен в приложении~А.
+
+Для проверки работы функции был написан SQL-запрос к таблице \texttt{Livestock\_specialist}
+(см. листинг \ref{lst:sql_for_func}).
+В каждой строке результата указаны идентификатор зоотехника, его фамилия,
+имя, отчество и результат вызова функции \texttt{return\_surname\_initials}.
+
+\begin{lstlisting}[style=sqlstyle, caption={Проверка функции формирования фамилии с инициалами}, label={lst:sql_for_func}]
+SELECT id_Livestock_specialist, Surname, First_name, Patronymic,
+return_surname_initials(Surname, First_name, Patronymic) as full_name
+FROM Livestock_specialist;
+\end{lstlisting}
+
+На рисунке \ref{fig:full_name} представлен результат выполнения запроса.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{images/fio_func_res.png}
+    \caption{Результат выполнения запроса}
+    \label{fig:full_name}
+\end{figure}
+
+
+
+\subsection{Реализация и проверка работы процедуры}
+
+Перед написанием процедуры в базу данных были внесены изменения:
+в таблицу \texttt{Cow} был добавлен атрибут \texttt{ear\_tag\_number} --- номер
+ушной бирки, который является естественным ключом.
+
+Процедура \texttt{add\_cow\_related\_data} принимает данные о корове
+(номер ушной бирки, вес, возраст и идентификатор породы), данные о лактации
+(номер, даты начала и окончания и идентификатор фазы) и идентификатор плана кормления.
+Процедура ищет корову по номеру ушной бирки, её лактацию по датам начала
+и окончания, а запись о кормлении по плану кормления этой коровы.
+Если записи нет, процедура добавляет запись с переданными значениями атрибутов.
+% Если у найденной коровы не совпадают
+% вес, возраст или порода либо у найденной лактации не совпадают номер или фаза,
+% процедура сообщает об ошибке. При успешном выполнении она выводит идентификаторы
+% записей и сообщает, какие из них были добавлены, а какие уже существовали.
+
+% При добавлении коровы триггер создаёт в таблице \\\texttt{Cow\_lactation\_diet\_count} 
+% строку с двумя нулевыми счётчиками. При добавлении лактации триггер пересчитывает количество лактаций,
+% а при добавлении записи о кормлении другой триггер пересчитывает количество
+% различных рационов этой коровы.
+
+Код процедуры представлен в приложении~Б, а блок-схема приведена на рисунке~\ref{fig:procedure}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/schema_procedure.png}
+    \caption{Блок-схема процедуры}
+    \label{fig:procedure}
+\end{figure}
+
+В первом тесте (листинг \ref{lst:cow_test1}) проверяется добавление новой коровы
+с номером ушной бирки \texttt{TAGTEST20261124}, её лактации и записи о кормлении.
+
+Запрос к таблице \texttt{Cow\_lactation\_diet\_count} выполняется до и после
+вызова процедуры.
+
+\begin{lstlisting}[style=sqlstyle, caption={Создание новой коровы, лактации и питания}, label={lst:cow_test1}]
+BEGIN;
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+CALL add_cow_related_data(999, 99, 1, 'TAGTEST20261124', 1, '2025-01-10', '2025-02-10', 1, 1);
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+ROLLBACK;
+\end{lstlisting}
+
+Таблица \texttt{Cow\_lactation\_diet\_count} до вызова процедуры не содержит
+строки для этой коровы. После вызова появляется строка с идентификатором
+коровы \texttt{6583} (рисунок \ref{fig:test1}). Оба счётчика,
+\texttt{lactation\_count} и \texttt{diet\_count}, равны 1:
+для коровы учтены одна лактация и один рацион по указанному плану кормления.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/test1.png}
+    \caption{Результат первого теста процедуры}
+    \label{fig:test1}
+\end{figure}
+
+Во втором тесте (листинг \ref{lst:cow_test2}) процедура вызывается дважды
+с одинаковыми параметрами. Проверяется, что повторный вызов не создаёт
+дубликатов коровы, лактации и записи о кормлении.
+
+\begin{lstlisting}[style=sqlstyle, caption={Повторный вызов процедуры при существующих записях}, label={lst:cow_test2}]
+BEGIN;
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+CALL add_cow_related_data(999, 99, 1, 'TAGTEST20261124', 1, '2025-01-10', '2025-02-10', 1, 1);
+
+CALL add_cow_related_data(999, 99, 1, 'TAGTEST20261124', 1, '2025-01-10', '2025-02-10', 1, 1);
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+ROLLBACK;
+\end{lstlisting}
+
+При повторном вызове процедура находит все три записи, созданные первым
+вызовом. Количество лактаций и количество различных рационов остаются
+равными 1 (рисунок \ref{fig:test2}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/test2.png}
+    \caption{Результат второго теста процедуры}
+    \label{fig:test2}
+\end{figure}
+
+В третьем тесте (листинг \ref{lst:cow_test3}) при повторном вызове передаются
+новые даты начала и окончания лактации. Номер ушной бирки и план кормления
+остаются прежними.
+
+\begin{lstlisting}[style=sqlstyle, caption={Добавление новой лактации при существующих корове и питании}, label={lst:cow_test3}]
+BEGIN;
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+CALL add_cow_related_data(999, 99, 1, 'TAGTEST20261124', 1, '2025-01-10', '2025-02-10', 1, 1);
+
+CALL add_cow_related_data(999, 99, 1, 'TAGTEST20261124', 2, '2025-03-10', '2025-04-10', 2, 1);
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+ROLLBACK;
+\end{lstlisting}
+
+Процедура находит существующую корову и запись о кормлении, но добавляет
+лактацию на новый период. В результате количество лактаций увеличивается
+до 2, а количество различных рационов остаётся равным 1 (рисунок \ref{fig:test3}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/test3.png}
+    \caption{Результат третьего теста процедуры}
+    \label{fig:test3}
+\end{figure}
+
+В четвёртом тесте (листинг \ref{lst:cow_test4}) сначала выполняется запрос
+к таблице \texttt{Feeding\_plan}, чтобы найти план, рацион которого отличается
+от рациона плана \texttt{1}.
+Запрос возвращает план \texttt{15}, которому соответствует рацион \texttt{2}.
+При повторном вызове передаётся план \texttt{15}, а данные о корове и лактации
+остаются прежними.
+
+\begin{lstlisting}[style=sqlstyle,caption={Добавление нового питания при существующих корове и лактации},label={lst:cow_test4}]
+BEGIN;
+
+SELECT id_feeding_plan, id_diet FROM Feeding_plan
+WHERE id_diet <> (SELECT id_diet FROM Feeding_plan WHERE id_feeding_plan = 1)
+ORDER BY id_feeding_plan
+LIMIT 1;
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+CALL add_cow_related_data(999, 99, 1, 'TAGTEST20261124', 1, '2025-01-10', '2025-02-10', 1, 1);
+
+CALL add_cow_related_data(999, 99, 1, 'TAGTEST20261124', 1, '2025-01-10', '2025-02-10', 1, 15);
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+ROLLBACK;
+\end{lstlisting}
+
+При повторном вызове процедура добавляет только запись о кормлении.
+Количество различных рационов увеличивается до 2, а количество лактаций
+остаётся равным 1 (рисунок \ref{fig:test4}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/test4.png}
+    \caption{Результат четвёртого теста процедуры}
+    \label{fig:test4}
+\end{figure}
+
+В пятом тесте (листинг \ref{lst:cow_test5}) при повторном вызове для той же
+коровы передаются новые даты лактации и план кормления \texttt{15}.
+Проверяется, что за один вызов можно добавить и лактацию, и запись о кормлении.
+
+\begin{lstlisting}[style=sqlstyle, caption={Добавление новой лактации и нового питания}, label={lst:cow_test5}]
+BEGIN;
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+CALL add_cow_related_data(999, 99, 1, 'TAGTEST20261124', 1, '2025-01-10', '2025-02-10', 1, 1);
+
+CALL add_cow_related_data(999, 99, 1, 'TAGTEST20261124', 2, '2025-03-10', '2025-04-10', 2, 15);
+
+SELECT * FROM Cow_lactation_diet_count
+WHERE id_cow = (SELECT id_cow FROM Cow WHERE ear_tag_number = 'TAGTEST20261124');
+
+ROLLBACK;
+\end{lstlisting}
+
+Процедура находит существующую корову и добавляет обе записи. В таблице
+\texttt{Cow\_lactation\_diet\_count} количество лактаций и количество различных
+рационов увеличиваются до 2 (рисунок \ref{fig:test5}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/test5.png}
+    \caption{Результат пятого теста процедуры}
+    \label{fig:test5}
+\end{figure}

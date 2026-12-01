@@ -67,3 +67,13 @@ VALUES
 ('Новиков', 'Артем', 'Александрович', 5.0, '+79635556677', 'novikov@example.com'),
 ('Федорова', 'Елена', 'Михайловна', 11.2, '+79098889900', 'fedorova@example.com');
 
+INSERT INTO Cow_lactation_diet_count (id_Cow, Lactation_count, Diet_count)
+SELECT Cow.id_Cow, 
+    COUNT(DISTINCT Lactation.id_Lactation), 
+    COUNT(DISTINCT Diet.id_Diet)
+FROM Cow 
+LEFT JOIN Lactation ON Lactation.id_Cow = Cow.id_Cow
+LEFT JOIN Nutrition ON Nutrition.id_Cow = Cow.id_Cow
+LEFT JOIN Feeding_plan ON Feeding_plan.id_Feeding_plan = Nutrition.id_Feeding_plan
+LEFT JOIN Diet ON Diet.id_Diet = Feeding_plan.id_Diet
+GROUP BY Cow.id_Cow;

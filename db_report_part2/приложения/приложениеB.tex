@@ -1,0 +1,80 @@
+\section*{Приложение Б. Код процедуры}
+\addcontentsline{toc}{section}{Приложение Б. Код процедуры}
+
+\begin{lstlisting}[caption={Процедура добавления записей о корове, лактации и кормлении}, label={lst:}]
+CREATE OR REPLACE PROCEDURE add_cow_related_data(p_weight INTEGER, p_age INTEGER, p_id_breed INTEGER, p_ear_tag_number VARCHAR(30),
+    p_number INTEGER, p_start DATE, p_end DATE, p_id_lactation_phase INTEGER,
+    p_id_feeding_plan INTEGER)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_id_cow INTEGER;
+    v_id_lactation INTEGER;
+    v_id_nutrition INTEGER;
+
+    v_weight_db INTEGER;
+    v_age_db INTEGER;
+    v_id_breed_db INTEGER;
+
+    v_number_db INTEGER;
+    v_id_lactation_phase_db INTEGER;
+
+    v_cow_action TEXT;
+    v_lactation_action TEXT;
+    v_nutrition_action TEXT;
+
+BEGIN
+    SELECT id_cow, weight, age, id_breed
+    INTO v_id_cow, v_weight_db, v_age_db, v_id_breed_db
+    FROM Cow WHERE ear_tag_number = p_ear_tag_number; 
+    IF v_id_cow IS NULL THEN  
+        INSERT INTO Cow (ear_tag_number, weight, age, id_breed)
+        VALUES (p_ear_tag_number, p_weight, p_age, p_id_breed) 
+        RETURNING id_cow INTO v_id_cow;
+        v_cow_action := 'A new cow has been added';
+
+    ELSE 
+        IF v_weight_db IS DISTINCT FROM p_weight 
+           OR v_age_db IS DISTINCT FROM p_age
+           OR v_id_breed_db IS DISTINCT FROM p_id_breed THEN
+            RAISE EXCEPTION 'The attributes of the cow with tag number % do not match the provided data', p_ear_tag_number; 
+        v_cow_action := 'An existing cow has been found';
+    END IF;
+
+    SELECT id_lactation, number, id_lactation_phase
+    INTO v_id_lactation, v_number_db, v_id_lactation_phase_db
+    FROM Lactation WHERE id_cow = v_id_cow AND start_date = p_start AND end_date = p_end;
+
+    IF v_id_lactation IS NULL THEN
+        INSERT INTO Lactation (number, start_date, end_date, id_cow, id_lactation_phase)
+        VALUES (p_number, p_start, p_end, v_id_cow, p_id_lactation_phase)
+        RETURNING id_lactation INTO v_id_lactation;
+        v_lactation_action := 'A new lactation has been added';
+
+    ELSE
+        IF v_number_db IS DISTINCT FROM p_number
+        OR v_id_lactation_phase_db IS DISTINCT FROM p_id_lactation_phase THEN
+            RAISE EXCEPTION 'A lactation record for the specified dates already exists, but its attributes differ.';
+        END IF;
+        v_lactation_action := 'Lactation is already present';
+    END IF;
+
+    SELECT id_nutrition INTO v_id_nutrition
+    FROM Nutrition WHERE id_cow = v_id_cow AND id_feeding_plan = p_id_feeding_plan;
+
+    IF v_id_nutrition IS NULL THEN
+        INSERT INTO Nutrition (id_cow, id_feeding_plan)
+        VALUES (v_id_cow, p_id_feeding_plan)
+        RETURNING id_nutrition INTO v_id_nutrition;
+        v_nutrition_action := 'A new nutrition entry has been added';
+
+    ELSE
+        v_nutrition_action := 'A nutrition entry already exists';
+
+    END IF;
+    RAISE NOTICE 'id_Cow: %. %', v_id_cow, v_cow_action;
+    RAISE NOTICE 'id_Lactation: %. %', v_id_lactation, v_lactation_action;
+    RAISE NOTICE 'id_Nutrition: %. %', v_id_nutrition, v_nutrition_action;
+END;
+$$;
+\end{lstlisting}
